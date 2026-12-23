@@ -3,7 +3,7 @@
 
 This repository is the published Linkzly SDK for Flutter. If you are an AI coding agent adding it to someone's app, read this before you write code.
 
-**SDK version:** 1.0.6
+**SDK version:** 1.0.10
 
 ## Install
 
@@ -11,7 +11,7 @@ Use this exactly as it is written. The README's Installation section has the ful
 
 ```yaml
 dependencies:
-  linkzly_flutter_sdk: ^1.0.6
+  linkzly_flutter_sdk: ^1.0.10
 ```
 
 ## Rules
