@@ -21,7 +21,7 @@ Minimums declared by the package:
 
 ## Installation
 
-**SDK version:** 1.0.10
+**SDK version:** 1.0.11
 
 ### 1. Add the Flutter package
 
@@ -35,7 +35,7 @@ Or add it manually to your app's `pubspec.yaml` and run `flutter pub get`:
 
 ```yaml
 dependencies:
-  linkzly_flutter_sdk: ^1.0.10
+  linkzly_flutter_sdk: ^1.0.11
 ```
 
 ### 2. iOS Setup
@@ -49,7 +49,7 @@ target 'Runner' do
   use_frameworks!
 
   # Required: pin the native LinkzlySDK from GitHub.
-  pod 'LinkzlySDK', :git => 'https://github.com/Linkzly/linkzly-ios-sdk.git', :tag => '1.0.9'
+  pod 'LinkzlySDK', :git => 'https://github.com/Linkzly/linkzly-ios-sdk.git', :tag => '1.0.10'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
@@ -353,7 +353,27 @@ On iOS, `requestTrackingPermission` returns `'authorized'`, `'denied'`, `'restri
 - **The app has to be active.** iOS shows the prompt only while the app is active. Called earlier, while the app is still starting, no prompt appears and the call returns at once with the current status, which is `'notDetermined'` on a new install. Call it from a screen the person has reached.
 - **iOS 14.5 or later.** On an earlier iOS version the call returns `null`.
 
-The SDK does not wait for the answer. It reads the IDFA at the moment it sends an event, and `configure` sends the install event on the first launch. So the install event has no IDFA unless the person had already allowed tracking when `configure` ran, and the SDK does not send it again once they do. Events sent after the person allows tracking carry the IDFA.
+The SDK reads the IDFA at the moment it creates an event, so events created after the person allows tracking carry it. `configure` sends the install event on the first launch, normally before the person has answered the prompt. It then has no IDFA, and the SDK does not send it again once they allow tracking. For the install to carry the IDFA, let it wait for the answer.
+
+**Waiting for the tracking prompt (1.0.11 and later):**
+
+Set `trackingPermissionWaitSeconds` to hold the install event of a first launch until the person answers the prompt, or until that many seconds have passed. The wait is off by default and Android ignores it. It needs the iOS `LinkzlySDK` tag in your `ios/Podfile` at `1.0.10` or later.
+
+```dart
+await Linkzly.instance.configure(
+  const LinkzlyConfig(
+    sdkKey: 'slk_your_key_from_console',
+    trackingPermissionWaitSeconds: 60,
+  ),
+);
+```
+
+- **You still show the prompt.** Call `requestTrackingPermission` from a screen the person has reached.
+- **What is held.** Only the install event the SDK sends itself on a first launch, and only while the prompt is not answered. Other events are sent as usual.
+- **When it is sent.** Once, as soon as the person answers, or the app becomes active with the prompt answered, or the time runs out. It carries the IDFA if the person allowed tracking, and its time is still that of the first launch.
+- **The deferred deep link waits too.** It arrives with the server's answer to the install, so `deepLinkStream` receives it later by as long as the install waits. If your app opens a screen from it on the first launch, use a short wait, or none.
+- **If analytics consent is denied during the wait** with `setConsent`, the install is deleted from the device and not sent.
+- **How long.** Up to 300 seconds; a higher number counts as 300, and 0 means no wait.
 
 ## Push Notification Support
 

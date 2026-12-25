@@ -11,15 +11,28 @@ class LinkzlyConfig {
     required this.sdkKey,
     this.environment = LinkzlyEnvironment.production,
     this.autoTrackAppOpens = true,
+    this.trackingPermissionWaitSeconds = 0,
   });
 
   final String sdkKey;
   final LinkzlyEnvironment environment;
   final bool autoTrackAppOpens;
 
+  /// iOS only; Android ignores it. Above 0, the install event of a first launch
+  /// is held until the person answers the tracking prompt or this many seconds
+  /// pass, so it can carry the advertising ID. 0, the default, means no wait.
+  /// Values above 300 count as 300.
+  ///
+  /// The app still has to show the prompt, for example with
+  /// `requestTrackingPermission`. The deferred deep link arrives with the answer
+  /// to the install, so it waits as long. Other events are sent as usual.
+  final int trackingPermissionWaitSeconds;
+
   Map<String, Object?> toMap() => <String, Object?>{
         'sdkKey': sdkKey,
         'environment': environment.nativeValue,
+        if (trackingPermissionWaitSeconds > 0)
+          'trackingPermissionWaitSeconds': trackingPermissionWaitSeconds,
       };
 }
 

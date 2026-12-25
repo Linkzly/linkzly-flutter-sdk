@@ -1,3 +1,13 @@
+## 1.0.11 - Wait for the tracking prompt before the install is sent
+
+### Added
+- `LinkzlyConfig(trackingPermissionWaitSeconds:)` holds the install event of a first launch on iOS until the person answers the tracking prompt, or until that many seconds have passed, so the install can carry the IDFA. It is off by default (`0`), counts at most 300 seconds, and Android ignores it. Your app still shows the prompt with `requestTrackingPermission`. The deferred deep link arrives with the answer to the install, so it waits as long.
+- The native SDKs now send the screen density and the number of CPU cores with the device details. No code is needed in the app.
+
+### Platform Support
+- Bumped native Android dependency `com.github.Linkzly:linkzly-android-sdk` from 1.0.11 to 1.0.12.
+- Tightened the iOS CocoaPods dependency to `~> 1.0.10`. Move the `LinkzlySDK` tag in your app's `ios/Podfile` to `1.0.10`: the iOS build fails with an older iOS SDK.
+
 ## 1.0.10 - Notification opens from any notification library
 
 ### Changed

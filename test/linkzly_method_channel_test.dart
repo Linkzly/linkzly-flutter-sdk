@@ -39,6 +39,38 @@ void main() {
     });
   });
 
+  test('configure passes the tracking prompt wait only when it is above 0',
+      () async {
+    MethodCall? capturedCall;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall call) async {
+      capturedCall = call;
+      return <String, Object?>{'success': true};
+    });
+
+    Future<Object?> sentFor(int seconds) async {
+      await sdk.configure(
+        LinkzlyConfig(
+          sdkKey: 'slk_test',
+          trackingPermissionWaitSeconds: seconds,
+        ),
+      );
+      return capturedCall?.arguments;
+    }
+
+    expect(await sentFor(60), <String, Object?>{
+      'sdkKey': 'slk_test',
+      'environment': 0,
+      'trackingPermissionWaitSeconds': 60,
+    });
+    for (final int seconds in <int>[0, -1]) {
+      expect(await sentFor(seconds), <String, Object?>{
+        'sdkKey': 'slk_test',
+        'environment': 0,
+      });
+    }
+  });
+
   test('trackInstall maps deep link payload', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (MethodCall call) async {

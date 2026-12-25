@@ -61,6 +61,10 @@ public class LinkzlyFlutterSdkPlugin: NSObject, FlutterPlugin {
                 result(FlutterError(code: "INVALID_ARGUMENTS", message: "sdkKey is required", details: nil))
                 return
             }
+            // Has to be set first: `configure` sends the install of a first launch itself.
+            if let wait = intValue(args["trackingPermissionWaitSeconds"]) {
+                LinkzlySDK.waitForTrackingPermission(timeoutSeconds: TimeInterval(wait))
+            }
             LinkzlySDK.configure(sdkKey: sdkKey, environment: environment(from: args["environment"]))
             result(successMap())
 
